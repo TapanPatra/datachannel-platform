@@ -3,20 +3,43 @@ package com.datachannel.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "channels")
 public class Channel {
 
-    private final String channelId;
-    private final String channelName;
+    @Id
+    @Column(name = "channel_id", length = 36)
+    private String channelId;
 
-    private final Set<String> publishers;
-    private final Set<String> subscribers;
+    @Column(name = "channel_name",
+            nullable = false,
+            unique = true)
+    private String channelName;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "channel_publishers",
+        joinColumns = @JoinColumn(name = "channel_id"),
+        inverseJoinColumns = @JoinColumn(name = "publisher_id")
+    )
+    private Set<User> publishers = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "channel_subscribers",
+        joinColumns = @JoinColumn(name = "channel_id"),
+        inverseJoinColumns = @JoinColumn(name = "subscriber_id")
+    )
+    private Set<User> subscribers = new HashSet<>();
+
+    protected Channel() {
+    }
 
     public Channel(String channelId, String channelName) {
         this.channelId = channelId;
         this.channelName = channelName;
-
-        this.publishers = new HashSet<>();
-        this.subscribers = new HashSet<>();
     }
 
     public String getChannelId() {
@@ -27,19 +50,29 @@ public class Channel {
         return channelName;
     }
 
-    public void addPublisher(String userId) {
-        publishers.add(userId);
+    public Set<User> getPublishers() {
+        return publishers;
     }
 
-    public void addSubscriber(String userId) {
-        subscribers.add(userId);
+    public Set<User> getSubscribers() {
+        return subscribers;
+    }
+
+    public void addPublisher(User user) {
+        publishers.add(user);
+    }
+
+    public void addSubscriber(User user) {
+        subscribers.add(user);
     }
 
     public boolean canPublish(String userId) {
-        return publishers.contains(userId);
+        return publishers.stream()
+            .anyMatch(u -> u.getUserId().equals(userId));
     }
 
     public boolean canSubscribe(String userId) {
-        return subscribers.contains(userId);
+        return subscribers.stream()
+            .anyMatch(u -> u.getUserId().equals(userId));
     }
 }

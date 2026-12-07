@@ -1,12 +1,17 @@
 package com.datachannel.service;
 
-import com.datachannel.model.User;
-import com.datachannel.repository.UserRepository;
-import com.datachannel.exception.DataChannelException;
-import com.datachannel.enums.Role;
-
+import java.util.List;
 import java.util.UUID;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.datachannel.model.User;
+import com.datachannel.enums.Role;
+import com.datachannel.repository.UserRepository;
+import com.datachannel.exception.DataChannelException;
+
+@Service
 public class UserService {
 
     private final UserRepository userRepository;
@@ -15,21 +20,29 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public User createUser(String name, Role role) {
 
-        String userId = UUID.randomUUID().toString();
+        User user = new User(
+            UUID.randomUUID().toString(),
+            name
+        );
 
-        User user = new User(userId, name);
         user.addRole(role);
 
-        userRepository.save(user);
-
-        return user;
+        return userRepository.save(user);
     }
 
+    @Transactional(readOnly = true)
     public User getUser(String userId) {
+
         return userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new DataChannelException("User not found"));
+            .orElseThrow(() ->
+                new DataChannelException("User not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
     }
 }

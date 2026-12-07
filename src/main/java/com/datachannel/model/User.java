@@ -1,19 +1,38 @@
 package com.datachannel.model;
 
-import com.datachannel.enums.Role;
 import java.util.HashSet;
 import java.util.Set;
 
+import jakarta.persistence.*;
+
+import com.datachannel.enums.Role;
+
+@Entity
+@Table(name = "users")
 public class User {
 
-    private final String userId;
+    @Id
+    @Column(name = "user_id", length = 36)
+    private String userId;
+
+    @Column(nullable = false, length = 100)
     private String name;
-    private final Set<Role> roles;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+        name = "user_roles",
+        joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    private Set<Role> roles = new HashSet<>();
+
+    protected User() {
+    }
 
     public User(String userId, String name) {
         this.userId = userId;
         this.name = name;
-        this.roles = new HashSet<>();
     }
 
     public String getUserId() {
@@ -25,7 +44,7 @@ public class User {
     }
 
     public Set<Role> getRoles() {
-        return Set.copyOf(roles);
+        return roles;
     }
 
     public void addRole(Role role) {

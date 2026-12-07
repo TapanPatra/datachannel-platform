@@ -1,30 +1,13 @@
 package com.datachannel.repository;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.datachannel.model.Publication;
-import java.util.*;
 
-public class PublicationRepository {
+public interface PublicationRepository
+        extends JpaRepository<Publication, String> {
 
-    private final Map<String, Publication> publications =
-            new HashMap<>();
-
-    public void save(Publication publication) {
-        publications.put(
-                publication.getPublicationId(),
-                publication
-        );
-    }
-
-    public Optional<Publication> findById(String publicationId) {
-        return Optional.ofNullable(
-                publications.get(publicationId)
-        );
-    }
-
-    public List<Publication> findByChannelId(String channelId) {
-        return publications.values()
-                .stream()
-                .filter(p -> p.getChannelId().equals(channelId))
-                .toList();
-    }
+    Page<Publication> findByChannel_ChannelId(
+            String channelId, Pageable pageable);
 }

@@ -1,21 +1,12 @@
 package com.datachannel.repository;
 
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
 import com.datachannel.model.Channel;
-import java.util.*;
 
-public class ChannelRepository {
+public interface ChannelRepository
+        extends JpaRepository<Channel, String> {
 
-    private final Map<String, Channel> channels = new HashMap<>();
-
-    public void save(Channel channel) {
-        channels.put(channel.getChannelId(), channel);
-    }
-
-    public Optional<Channel> findById(String channelId) {
-        return Optional.ofNullable(channels.get(channelId));
-    }
-
-    public List<Channel> findAll() {
-        return new ArrayList<>(channels.values());
-    }
+    Optional<Channel> findByChannelName(String channelName);
 }
