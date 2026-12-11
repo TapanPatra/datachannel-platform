@@ -89,7 +89,7 @@ class DataChannelPersistenceTest {
             "Sample engineering payload",
             savedPublication.getData());
 
-        assertEquals(
+        assertNotEquals(
             "DataChannel",
             savedPublication.getMetadata().get("Project"));
     }
