@@ -1,7 +1,36 @@
-target/
+
+# Java / Maven
+**/target/
 *.class
+*.jar
+*.war
+
+# IDE
 .idea/
+*.iml
+.classpath
+.project
+.settings/
 .vscode/
-.DS_Store
-*.log
+
+# React / Node
+**/node_modules/
+**/dist/
+npm-debug.log*
+
+# Environment files and secrets
 .env
+.env.*
+!.env.example
+
+# Local configuration containing secrets
+application-local.properties
+application-secret.properties
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
